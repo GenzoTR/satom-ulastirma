@@ -3,6 +3,7 @@ const { app, BrowserWindow, Menu, session, dialog } = require('electron');
 const path = require('path');
 app.setPath('userData', process.env.SATOM_VERI && !app.isPackaged ? process.env.SATOM_VERI : path.join(app.getPath('appData'), 'SATOM-Ulastirma'));
 const G = require('./guncelle.js');
+const BULUT = 'https://satom-ulastirma-default-rtdb.europe-west1.firebasedatabase.app/';
 let win, acik;
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -14,8 +15,8 @@ app.on('window-all-closed', () => app.quit());
 function baslat() {
   Menu.setApplicationMenu(null);
   const ses = session.defaultSession;
-  // ders sayfası internete bağlanamaz; güncellemeyi yalnız guncelle.js ayrı oturumda indirir
-  ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) => cb({ cancel: true }));
+  // ders sayfası yalnız çalışma kayıtlarının tutulduğu adrese bağlanabilir; güncellemeyi yalnız guncelle.js ayrı oturumda indirir
+  ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) => cb({ cancel: !d.url.startsWith(BULUT) }));
   ses.setPermissionRequestHandler((wc, izin, cb) => cb(['fullscreen', 'pointerLock'].includes(izin)));
   win = new BrowserWindow({
     width: 1366, height: 768, minWidth: 800, minHeight: 560, show: false, backgroundColor: '#12323c',
@@ -24,6 +25,7 @@ function baslat() {
   });
   win.maximize(); win.show();
   const wc = win.webContents;
+  wc.setUserAgent(wc.getUserAgent() + ' SatomBulut/1'); // sayfa, bu programın internet kaydına izin verdiğini buradan anlar
   wc.setWindowOpenHandler(() => ({ action: 'deny' }));
   wc.on('will-navigate', (e, u) => { e.preventDefault(); if (u === 'satom-islem:guncelle') pencere(); if (u === 'satom-islem:yenile') yukle(); });
   wc.on('before-input-event', (e, i) => {

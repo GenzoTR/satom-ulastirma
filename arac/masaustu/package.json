@@ -1,7 +1,7 @@
 {
  "name": "satom-ulastirma-hizmetleri",
  "productName": "SATOM Ulaştırma Hizmetleri",
- "version": "1.0.0",
+ "version": "1.2.0",
  "description": "Ulaştırma Hizmetleri akıllı tahta ders uygulaması",
  "author": "SATOM",
  "main": "main.js",

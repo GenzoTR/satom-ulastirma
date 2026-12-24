@@ -1,0 +1,41 @@
+{
+ "name": "satom-ulastirma-hizmetleri",
+ "productName": "SATOM Ulaştırma Hizmetleri",
+ "version": "2.0.0",
+ "description": "Ulaştırma Hizmetleri akıllı tahta ders uygulaması",
+ "author": "SATOM",
+ "main": "main.js",
+ "private": true,
+ "devDependencies": {
+  "electron": "^45.8.2",
+  "electron-builder": "^26.18.0"
+ },
+ "build": {
+  "appId": "tr.satom.ulastirma",
+  "productName": "SATOM Ulaştırma Hizmetleri",
+  "electronLanguages": [
+   "tr",
+   "en-US"
+  ],
+  "files": [
+   "main.js",
+   "guncelle.js",
+   "app/**",
+   "build/icon.png"
+  ],
+  "compression": "maximum",
+  "publish": null,
+  "win": {
+   "target": [
+    {
+     "target": "dir",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "build/icon.ico",
+   "executableName": "SATOM-Ulastirma"
+  }
+ }
+}

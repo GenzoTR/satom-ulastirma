@@ -9,6 +9,10 @@ J=kok/'surum.json';eski=json.loads(J.read_text('utf-8')) if J.exists() else {'su
 m=re.search(rb'<meta name="satom-surum" content="(\d+)">',html[:4000])
 if not m:sys.exit('HTML içinde satom-surum bilgisi yok')
 n=int(m[1])
+e=re.search(rb'<meta name="satom-etiket" content="(\d+\.\d+\.\d+)">',html[:4000])
+if not e:sys.exit('HTML içinde satom-etiket (1.0.0 düzeninde sürüm) yok')
+e=e[1].decode()
+if eski.get('etiket') and tuple(map(int,e.split('.')))<=tuple(map(int,eski['etiket'].split('.'))):sys.exit(f"Sürüm {e}, yayındaki {eski['etiket']} sürümünden büyük olmalı")
 if n<=eski['surum']:sys.exit(f"Sürüm {n}, yayındaki {eski['surum']} sürümünden büyük olmalı")
 if b'function giris()' not in html or not html.rstrip().endswith(b'</html>'):sys.exit('HTML eksik görünüyor')
 # içerik temelli bölme: sınırlar satırın özetine bağlıdır, araya satır eklenince öbür parçalar bozulmaz
@@ -25,5 +29,5 @@ for p in par:
 tut=set(L)|set(eski['parcalar'])   # bir önceki sürümün parçaları da kalır
 for f in P.glob('*.gz'):
     if f.stem not in tut:f.unlink()
-J.write_text(json.dumps({'surum':n,'tarih':datetime.date.today().isoformat(),'not':notu,'boyut':len(html),'sha256':hashlib.sha256(html).hexdigest(),'parcalar':L},ensure_ascii=False,indent=1),'utf-8')
-print(f'Sürüm {n}: {len(L)} parça, yeni yüklenecek {top/1e6:.1f} MB')
+J.write_text(json.dumps({'surum':n,'etiket':e,'tarih':datetime.date.today().isoformat(),'not':f'Sürüm {e}: {notu}','boyut':len(html),'sha256':hashlib.sha256(html).hexdigest(),'parcalar':L},ensure_ascii=False,indent=1),'utf-8')
+print(f'Sürüm {e} (iç sayaç {n}): {len(L)} parça, yeni yüklenecek {top/1e6:.1f} MB')

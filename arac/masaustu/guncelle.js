@@ -8,21 +8,23 @@ const PAKET = path.join(__dirname, 'app', 'index.html');
 const klasor = () => { const k = path.join(app.getPath('userData'), 'dersler'); fs.mkdirSync(path.join(k, 'parca'), { recursive: true }); return k; };
 const ozet = b => crypto.createHash('sha256').update(b).digest('hex');
 const surumOku = b => +(/<meta name="satom-surum" content="(\d+)">/.exec(b.subarray(0, 4000).toString('utf8'))?.[1] || 0);
+const etiketOku = b => /<meta name="satom-etiket" content="(\d+\.\d+\.\d+)">/.exec(b.subarray(0, 4000).toString('utf8'))?.[1] || String(surumOku(b));
+const bas = f => { const h = fs.openSync(f, 'r'), b = Buffer.alloc(4000); fs.readSync(h, b, 0, 4000, 0); fs.closeSync(h); return b; };
 const kayit = () => { try { return JSON.parse(fs.readFileSync(path.join(klasor(), 'kayit.json'), 'utf8')); } catch { return {}; } };
 const yaz = (ad, v) => { const f = path.join(klasor(), ad), g = f + '.yeni'; fs.writeFileSync(g, v); fs.renameSync(g, f); };
-function paketSurum() { const f = fs.openSync(PAKET, 'r'), b = Buffer.alloc(4000); fs.readSync(f, b, 0, 4000, 0); fs.closeSync(f); return surumOku(b); }
+const paketSurum = () => surumOku(bas(PAKET));
 /* açılacak ders dosyası: indirilen sürüm yeni ve sağlamsa o, değilse kurulumla gelen */
 function sec() {
   const p = paketSurum(), k = kayit();
   try {
-    if (k.surum > p && k.bozuk !== k.surum) { const f = path.join(klasor(), k.dosya); if (ozet(fs.readFileSync(f)) === k.sha256) return { dosya: f, surum: k.surum }; }
+    if (k.surum > p && k.bozuk !== k.surum) { const f = path.join(klasor(), k.dosya); if (ozet(fs.readFileSync(f)) === k.sha256) return { dosya: f, surum: k.surum, etiket: etiketOku(bas(f)) }; }
   } catch { /* kurulumla gelen sürüme dön */ }
-  return { dosya: PAKET, surum: p };
+  return { dosya: PAKET, surum: p, etiket: etiketOku(bas(PAKET)) };
 }
 function yerlestir(html, sha) {
   const surum = surumOku(html), eski = kayit(), dosya = `ders-${surum}.html`;
   yaz(dosya, html); yaz('kayit.json', JSON.stringify({ surum, dosya, sha256: sha, bozuk: eski.bozuk }));
-  return surum;
+  return { surum, etiket: etiketOku(html) };
 }
 /* açılışta eski sürümlerin dosyalarını temizle */
 function temizle(acik) { const k = kayit(); for (const f of fs.readdirSync(klasor())) if (/^ders-\d+\.html(\.yeni)?$/.test(f) && f !== k.dosya && path.join(klasor(), f) !== acik) try { fs.unlinkSync(path.join(klasor(), f)); } catch {} }
@@ -40,7 +42,7 @@ let suruyor = null;
 const denetle = elle => suruyor ??= (async () => {
   const j = JSON.parse((await getir('surum.json', 1e6)).toString('utf8')), k = kayit(), var_ = Math.max(paketSurum(), k.surum || 0);
   if (!Number.isInteger(j.surum) || !Array.isArray(j.parcalar) || !j.parcalar.every(h => /^[0-9a-f]{64}$/.test(h)) || !(j.boyut < 4e8)) throw new Error('sürüm bilgisi okunamadı');
-  if (j.surum <= var_) return { durum: k.surum > acikSurum && k.bozuk !== k.surum ? 'hazir' : 'guncel', surum: var_ };
+  if (j.surum <= var_) return { durum: k.surum > acikSurum && k.bozuk !== k.surum ? 'hazir' : 'guncel', surum: var_, etiket: k.surum > acikSurum ? etiketOku(bas(path.join(klasor(), k.dosya))) : '' };
   const pk = path.join(klasor(), 'parca'), al = async h => {
     const f = path.join(pk, h); try { const b = fs.readFileSync(f); if (ozet(b) === h) return b; } catch {}
     const b = zlib.gunzipSync(await getir(`parca/${h}.gz`, 6e7), { maxOutputLength: 6e7 }); if (ozet(b) !== h) throw new Error('parça bozuk indi');
@@ -50,7 +52,7 @@ const denetle = elle => suruyor ??= (async () => {
   const html = Buffer.concat(L); if (html.length !== j.boyut || ozet(html) !== j.sha256 || surumOku(html) !== j.surum) throw new Error('indirilen dosya doğrulanamadı');
   yerlestir(html, j.sha256);
   for (const f of fs.readdirSync(pk)) if (!j.parcalar.includes(f)) fs.unlinkSync(path.join(pk, f));
-  return { durum: 'hazir', surum: j.surum, not: String(j.not || '') };
+  return { durum: 'hazir', surum: j.surum, etiket: etiketOku(html), not: String(j.not || '').replace(/^Sürüm [\d.]+: /, '') };
 })().finally(() => { suruyor = null; });
 /* kurulumla gelen dosyayı parçalara ayırıp önbelleğe koy: ilk güncellemede de yalnız değişen parçalar iner */
 function onbellek() {
@@ -61,7 +63,7 @@ function onbellek() {
 function dosyadan(f) {
   const b = fs.readFileSync(f), n = surumOku(b), son = b.subarray(-200).toString('utf8').trimEnd();
   if (!n || !b.includes('<title>SATOM Ulaştırma Hizmetleri</title>') || !son.endsWith('</html>')) throw new Error('Bu dosya bir SATOM ders dosyası değil.');
-  const v = Math.max(paketSurum(), kayit().surum || 0); if (n <= v) throw new Error(`Seçtiğiniz dosya sürüm ${n}. Bu bilgisayarda zaten sürüm ${v} var.`);
+  const v = Math.max(paketSurum(), kayit().surum || 0); if (n <= v) throw new Error(`Seçtiğiniz dosya sürüm ${etiketOku(b)}. Bu bilgisayarda bu sürüm ya da daha yenisi zaten var.`);
   return yerlestir(b, ozet(b));
 }
 let acikSurum = 0;

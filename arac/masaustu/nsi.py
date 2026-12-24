@@ -19,11 +19,11 @@ InstallDirRegKey HKCU "Software\\SATOM-Ulastirma" "Klasor"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 ManifestDPIAware true
-VIProductVersion "2.0.0.0"
+VIProductVersion "1.0.0.0"
 VIAddVersionKey /LANG=1055 "ProductName" "{AD}"
 VIAddVersionKey /LANG=1055 "FileDescription" "{AD} Kurulumu"
-VIAddVersionKey /LANG=1055 "FileVersion" "2.0.0"
-VIAddVersionKey /LANG=1055 "ProductVersion" "2.0.0"
+VIAddVersionKey /LANG=1055 "FileVersion" "1.0.0"
+VIAddVersionKey /LANG=1055 "ProductVersion" "1.0.0"
 VIAddVersionKey /LANG=1055 "LegalCopyright" "SATOM. Eğitim amaçlıdır, ticari değildir."
 !define MUI_ICON "build/icon.ico"
 !define MUI_UNICON "build/icon.ico"
@@ -67,7 +67,7 @@ Section "Kurulum"
   WriteRegStr HKCU "Software\\SATOM-Ulastirma" "Klasor" "$INSTDIR"
   !define U "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SATOM-Ulastirma"
   WriteRegStr HKCU "${{U}}" "DisplayName" "{AD}"
-  WriteRegStr HKCU "${{U}}" "DisplayVersion" "2.0.0"
+  WriteRegStr HKCU "${{U}}" "DisplayVersion" "1.0.0"
   WriteRegStr HKCU "${{U}}" "Publisher" "SATOM"
   WriteRegStr HKCU "${{U}}" "DisplayIcon" "$INSTDIR\\SATOM-Ulastirma.exe"
   WriteRegStr HKCU "${{U}}" "UninstallString" '"$INSTDIR\\Kaldir.exe"'

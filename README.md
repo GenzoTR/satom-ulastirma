@@ -12,7 +12,7 @@ Uygulama yalnızca eğitim amaçlıdır, ticari amaç taşımaz. İçindeki belg
 
 ## Yeni sürüm yayınlama
 
-1. Ders dosyasındaki `<meta name="satom-surum" content="...">` sayısını artırın.
+1. Ders dosyasında iki bilgiyi artırın: `satom-etiket` (kullanıcının gördüğü sürüm, örneğin 1.0.1) ve `satom-surum` (güncelleyicinin karşılaştırdığı tam sayı, her yayında 1 artar).
 2. `python3 arac/yayinla.py ders.html "Bu sürümde neler değişti"`
 3. Değişiklikleri `main` dalına gönderin.
 
